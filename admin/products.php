@@ -10,7 +10,7 @@ require_admin_login(true);
 
 $pdo = get_pdo();
 
-// Handle bulk actions
+
 if (is_post() && isset($_POST['bulk_action'], $_POST['ids']) && csrf_validate_from_request()) {
     $ids = array_filter(array_map('intval', (array)$_POST['ids']));
     if ($ids) {
@@ -27,16 +27,16 @@ if (is_post() && isset($_POST['bulk_action'], $_POST['ids']) && csrf_validate_fr
     exit;
 }
 
-// Filters and pagination
+
 $q = trim((string)($_GET['q'] ?? ''));
 $categoryId = (int)($_GET['category'] ?? 0);
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = max(1, (int)($_GET['per'] ?? DEFAULT_PAGE_SIZE));
 
-// Categories for filter and display
+
 $categories = $pdo->query('SELECT id, name FROM categories WHERE is_active = 1 ORDER BY name')->fetchAll();
 
-// Count
+
 $where = [];
 $params = [];
 if ($q !== '') { $where[] = 'p.name LIKE ?'; $params[] = '%' . $q . '%'; }
@@ -48,7 +48,7 @@ $stmt->execute($params);
 $total = (int)$stmt->fetchColumn();
 [$offset, $limit, $page, $pages] = paginate($total, $page, $perPage);
 
-// Data
+
 $stmt = $pdo->prepare("SELECT p.*, c.name AS category_name FROM products p JOIN categories c ON c.id = p.category_id $whereSql ORDER BY p.created_at DESC LIMIT $limit OFFSET $offset");
 $stmt->execute($params);
 $products = $stmt->fetchAll();

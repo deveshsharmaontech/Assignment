@@ -1,0 +1,2 @@
+This directory contains product images.
+Add your product images here with descriptive filenames.

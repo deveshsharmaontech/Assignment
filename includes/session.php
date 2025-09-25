@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 
-/**
- * Initialize secure session settings and start session if not active.
- */
+
+
+
 function bootstrap_session(): void {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
@@ -25,7 +25,7 @@ function bootstrap_session(): void {
     session_start();
 }
 
-/** Regenerate session ID to prevent fixation. */
+
 function regenerate_session(): void {
     if (session_status() !== PHP_SESSION_ACTIVE) {
         bootstrap_session();

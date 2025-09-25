@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/utils.php';
 require_admin_login(true);
 $pdo = get_pdo();
 
-// Toggle active if requested
+
 if (isset($_GET['toggle'])) {
     $id = (int)$_GET['toggle'];
     $pdo->prepare('UPDATE categories SET is_active = 1 - is_active WHERE id = ?')->execute([$id]);

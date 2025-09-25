@@ -32,7 +32,7 @@ if (in_array($action, ['add','update','remove'], true)) {
     $id = (int)($_POST['id'] ?? 0);
     if ($id <= 0) { json_response(['ok' => false, 'message' => 'Invalid product'], 400); }
 
-    // fetch stock and price to validate
+    
     $stmt = $pdo->prepare('SELECT id, name, price, stock FROM products WHERE id = ? AND is_active = 1');
     $stmt->execute([$id]);
     $product = $stmt->fetch();
@@ -44,11 +44,19 @@ if (in_array($action, ['add','update','remove'], true)) {
     }
 
     $qty = max(1, (int)($_POST['qty'] ?? 1));
-    if ($qty > (int)$product['stock']) {
-        $qty = (int)$product['stock'];
-        if ($qty <= 0) {
-            unset($_SESSION['cart'][$id]);
-            json_response(['ok' => false, 'message' => 'Out of stock'], 400);
+    
+    
+    if ($action === 'add' && isset($_SESSION['cart'][$id])) {
+        $existingQty = (int)$_SESSION['cart'][$id]['qty'];
+        $qty = min($existingQty + $qty, (int)$product['stock']);
+    } else {
+        
+        if ($qty > (int)$product['stock']) {
+            $qty = (int)$product['stock'];
+            if ($qty <= 0) {
+                unset($_SESSION['cart'][$id]);
+                json_response(['ok' => false, 'message' => 'Out of stock'], 400);
+            }
         }
     }
 
@@ -59,7 +67,7 @@ if (in_array($action, ['add','update','remove'], true)) {
         'qty' => $qty,
     ];
     $_SESSION['cart'][$id] = $line;
-    json_response(['ok' => true, 'message' => 'Cart updated', 'item' => $line]);
+    json_response(['ok' => true, 'message' => 'Added to cart', 'item' => $line]);
 }
 
 json_response(['ok' => false, 'message' => 'Unsupported action'], 400);

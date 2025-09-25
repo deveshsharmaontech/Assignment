@@ -1,4 +1,4 @@
-// Live search autocomplete (simple)
+
 $(function(){
   const $q = $('input[name="q"]');
   if ($q.length===0) return;
@@ -9,7 +9,7 @@ $(function(){
     const term = $(this).val().toString().trim();
     if (term.length < 2) { $list.hide().empty(); return; }
     if (term === lastTerm) return; lastTerm = term;
-    // Use relative path from public/ to api/
+
     $.getJSON('../api/search.php', { q: term }, function(resp){
       $list.empty();
       if (!resp.ok || resp.results.length===0) { $list.hide(); return; }

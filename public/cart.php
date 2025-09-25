@@ -20,15 +20,15 @@ function totals(array $cart): array {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shopping Cart</title>
-  <link rel="stylesheet" href="<?= APP_BASE_URL ?>/assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
-    <a class="navbar-brand" href="<?= APP_BASE_URL ?>/public/index.php">My Store</a>
+    <a class="navbar-brand" href="./index.php">My Store</a>
     <div class="d-flex">
-      <a class="btn btn-sm btn-outline-light" href="<?= APP_BASE_URL ?>/public/checkout.php">Checkout</a>
+      <a class="btn btn-sm btn-outline-light" href="./checkout.php">Checkout</a>
     </div>
   </div>
 </nav>
@@ -65,7 +65,7 @@ function totals(array $cart): array {
         <div class="d-flex justify-content-between"><span>Subtotal</span><strong id="subtotal">$<?= number_format($subtotal,2) ?></strong></div>
         <div class="d-flex justify-content-between"><span>Discount</span><strong id="discount">$<?= number_format($discount,2) ?></strong></div>
         <div class="d-flex justify-content-between"><span>Total</span><strong id="grand">$<?= number_format($grand,2) ?></strong></div>
-        <a href="<?= APP_BASE_URL ?>/public/checkout.php" class="btn btn-primary w-100 mt-3">Proceed to Checkout</a>
+        <a href="./checkout.php" class="btn btn-primary w-100 mt-3">Proceed to Checkout</a>
       </div>
     </div>
   </div>
@@ -88,7 +88,7 @@ $('#cartBody').on('change','.qty', function(){
   const tr = $(this).closest('tr');
   const id = tr.data('id');
   const qty = parseInt($(this).val(),10)||1;
-  $.post('<?= APP_BASE_URL ?>/api/cart.php', { action:'update', id, qty }, function(resp){
+  $.post('../api/cart.php', { action:'update', id, qty }, function(resp){
     if(!resp.ok){ alert(resp.message||'Update failed'); return; }
     recalc();
   }, 'json');
@@ -96,7 +96,7 @@ $('#cartBody').on('change','.qty', function(){
 $('#cartBody').on('click','.remove', function(){
   const tr = $(this).closest('tr');
   const id = tr.data('id');
-  $.post('<?= APP_BASE_URL ?>/api/cart.php', { action:'remove', id }, function(resp){
+  $.post('../api/cart.php', { action:'remove', id }, function(resp){
     if(!resp.ok){ alert(resp.message||'Remove failed'); return; }
     tr.remove();
     recalc();

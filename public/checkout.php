@@ -27,7 +27,7 @@ if (is_post()) {
             $pdo = get_pdo();
             try {
                 $pdo->beginTransaction();
-                // Re-validate products and totals
+                
                 $subtotal = 0.0; $items = [];
                 foreach ($cart as $line) {
                     $stmt = $pdo->prepare('SELECT id, name, price, stock FROM products WHERE id = ? AND is_active = 1 FOR UPDATE');
@@ -43,12 +43,12 @@ if (is_post()) {
                 $discount = 0.0;
                 $grand = $subtotal - $discount;
 
-                // Create order
+                
                 $stmt = $pdo->prepare('INSERT INTO orders (customer_name,customer_email,customer_phone,shipping_address,status,subtotal,discount_total,grand_total) VALUES (?,?,?,?,"pending",?,?,?)');
                 $stmt->execute([$name,$email,$phone,$address,$subtotal,$discount,$grand]);
                 $orderId = (int)$pdo->lastInsertId();
 
-                // Items and stock decrement
+                
                 $itemStmt = $pdo->prepare('INSERT INTO order_items (order_id,product_id,product_name,unit_price,quantity,line_total) VALUES (?,?,?,?,?,?)');
                 $stockStmt = $pdo->prepare('UPDATE products SET stock = stock - ? WHERE id = ?');
                 foreach ($items as $it) {
@@ -57,7 +57,7 @@ if (is_post()) {
                 }
 
                 $pdo->commit();
-                // Send confirmation email (basic; ensure mail() is configured)
+                
                 $to = $email;
                 $subject = 'Order Confirmation #' . $orderId;
                 $message = "Thank you, $name! Your order #$orderId totaling $" . number_format($grand,2) . " has been received.";

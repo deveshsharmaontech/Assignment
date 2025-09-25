@@ -33,27 +33,27 @@ $products = $stmt->fetchAll();
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Storefront</title>
-  <link rel="stylesheet" href="<?= APP_BASE_URL ?>/assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container-fluid">
-    <a class="navbar-brand" href="<?= APP_BASE_URL ?>/public/index.php">My Store</a>
+    <a class="navbar-brand" href="./index.php">My Store</a>
     <div class="d-flex gap-2">
-      <a class="btn btn-sm btn-outline-light" href="<?= APP_BASE_URL ?>/public/cart.php">Cart</a>
-      <a class="btn btn-sm btn-outline-light" href="<?= APP_BASE_URL ?>/admin/login.php">Admin</a>
+      <a class="btn btn-sm btn-outline-light" href="./cart.php">Cart</a>
+      <a class="btn btn-sm btn-outline-light" href="../admin/login.php">Admin</a>
     </div>
   </div>
 </nav>
 
 <div class="container py-4">
-  <form class="row g-2 mb-4" method="get">
+  <div class="row g-2 mb-4">
     <div class="col-md-5">
-      <input type="text" class="form-control" name="q" value="<?= e($q) ?>" placeholder="Search products...">
+      <input type="text" id="searchInput" class="form-control" placeholder="Search products..." value="<?= e($q) ?>">
     </div>
     <div class="col-md-4">
-      <select name="category" class="form-select">
+      <select id="categoryFilter" class="form-select">
         <option value="0">All Categories</option>
         <?php foreach ($categories as $cat): ?>
           <option value="<?= (int)$cat['id'] ?>" <?= $categoryId===(int)$cat['id']?'selected':'' ?>><?= e($cat['name']) ?></option>
@@ -61,25 +61,33 @@ $products = $stmt->fetchAll();
       </select>
     </div>
     <div class="col-md-3">
-      <button class="btn btn-primary w-100" type="submit">Filter</button>
+      <button class="btn btn-primary w-100" onclick="applyFilters()">Filter</button>
     </div>
-  </form>
+  </div>
 
-  <div class="row g-3">
+  <div class="row g-3" id="productsGrid">
     <?php foreach ($products as $p): ?>
-      <div class="col-6 col-md-3">
+      <div class="col-6 col-md-3 product-item" data-name="<?= e($p['name']) ?>" data-category="<?= (int)$p['category_id'] ?>">
         <div class="card h-100">
           <?php if (!empty($p['image'])): ?>
-            <img src="<?= APP_BASE_URL ?>/uploads/<?= e($p['image']) ?>" class="card-img-top" alt="<?= e($p['name']) ?>">
+            <img src="../uploads/<?= e($p['image']) ?>" class="card-img-top" alt="<?= e($p['name']) ?>" style="height:160px;object-fit:cover">
           <?php else: ?>
-            <div class="bg-light" style="height:160px"></div>
+            <div class="bg-light d-flex align-items-center justify-content-center" style="height:160px">
+              <span class="text-muted">No Image</span>
+            </div>
           <?php endif; ?>
           <div class="card-body d-flex flex-column">
             <h6 class="card-title mb-1"><?= e($p['name']) ?></h6>
             <div class="text-muted small mb-2"><?= e($p['category_name']) ?></div>
-            <div class="mt-auto d-flex justify-content-between align-items-center">
-              <strong>$<?= number_format((float)$p['price'],2) ?></strong>
-              <a class="btn btn-sm btn-outline-primary" href="<?= APP_BASE_URL ?>/public/product.php?slug=<?= urlencode($p['slug']) ?>">View</a>
+            <div class="mt-auto">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>$<?= number_format((float)$p['price'],2) ?></strong>
+                <small class="text-muted">Stock: <?= (int)$p['stock'] ?></small>
+              </div>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-success flex-fill" onclick="addToCart(<?= (int)$p['id'] ?>, '<?= e($p['name']) ?>', <?= (float)$p['price'] ?>)">Add to Cart</button>
+                <a class="btn btn-sm btn-outline-primary" href="./product.php?slug=<?= urlencode($p['slug']) ?>">View</a>
+              </div>
             </div>
           </div>
         </div>
@@ -101,7 +109,81 @@ $products = $stmt->fetchAll();
 </div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="<?= APP_BASE_URL ?>/assets/js/app.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+// Live search and filtering
+$(function(){
+  $('#searchInput').on('input', function(){
+    filterProducts();
+  });
+  
+  $('#categoryFilter').on('change', function(){
+    filterProducts();
+  });
+});
+
+function filterProducts() {
+  const searchTerm = $('#searchInput').val().toLowerCase();
+  const categoryId = parseInt($('#categoryFilter').val()) || 0;
+  
+  $('.product-item').each(function(){
+    const $item = $(this);
+    const name = $item.data('name').toLowerCase();
+    const category = parseInt($item.data('category'));
+    
+    const matchesSearch = searchTerm === '' || name.includes(searchTerm);
+    const matchesCategory = categoryId === 0 || category === categoryId;
+    
+    if (matchesSearch && matchesCategory) {
+      $item.show();
+    } else {
+      $item.hide();
+    }
+  });
+}
+
+function addToCart(id, name, price) {
+  $.post('../api/cart.php', {
+    action: 'add',
+    id: id,
+    qty: 1
+  }, function(resp){
+    if (resp.ok) {
+      // Show success feedback
+      const $btn = $('button[onclick*="addToCart(' + id + '"]');
+      const originalText = $btn.text();
+      $btn.text('Added!').addClass('btn-success').removeClass('btn-success');
+      setTimeout(() => {
+        $btn.text(originalText).removeClass('btn-success').addClass('btn-success');
+      }, 1500);
+    } else {
+      alert(resp.message || 'Failed to add to cart');
+    }
+  }, 'json').fail(function(){
+    alert('Failed to add to cart');
+  });
+}
+
+function applyFilters() {
+  const searchTerm = $('#searchInput').val();
+  const categoryId = $('#categoryFilter').val();
+  
+  // Update URL and reload with filters
+  const url = new URL(window.location);
+  if (searchTerm) {
+    url.searchParams.set('q', searchTerm);
+  } else {
+    url.searchParams.delete('q');
+  }
+  if (categoryId && categoryId !== '0') {
+    url.searchParams.set('category', categoryId);
+  } else {
+    url.searchParams.delete('category');
+  }
+  url.searchParams.delete('page'); // Reset to page 1
+  window.location.href = url.toString();
+}
+</script>
 </body>
 </html>
 

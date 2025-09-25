@@ -6,7 +6,7 @@ require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/config.php';
 
-/** Attempt admin login. Returns true on success. */
+
 function admin_login(string $username, string $password): bool {
     bootstrap_session();
     $pdo = get_pdo();
@@ -28,7 +28,7 @@ function admin_login(string $username, string $password): bool {
     return true;
 }
 
-/** Log out current admin. */
+
 function admin_logout(): void {
     bootstrap_session();
     $_SESSION = [];
@@ -39,7 +39,7 @@ function admin_logout(): void {
     session_destroy();
 }
 
-/** Check if admin is logged in; redirect to login if not when $redirect = true. */
+
 function require_admin_login(bool $redirect = true): bool {
     bootstrap_session();
     if (!empty($_SESSION['admin_user']['id'])) {

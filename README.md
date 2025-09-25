@@ -8,7 +8,7 @@
 5. Ensure `uploads/` is writable by the web server.
 
 ## Admin Login
-- URL: `/project/admin/login.php`
+- URL: `/admin/login.php`
 - Credentials: `admin / ChangeMe123!` (update the password hash in `database.sql` for production)
 
 ## Features Implemented

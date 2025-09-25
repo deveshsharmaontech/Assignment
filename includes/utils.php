@@ -21,9 +21,9 @@ function current_url_path(): string {
 function is_post(): bool { return strtoupper($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'; }
 function is_get(): bool { return strtoupper($_SERVER['REQUEST_METHOD'] ?? '') === 'GET'; }
 
-/**
- * Simple pagination helper returning [offset, limit, page, perPage]
- */
+
+
+
 function paginate(int $total, int $page, int $perPage = DEFAULT_PAGE_SIZE): array {
     $page = max(1, $page);
     $perPage = max(1, $perPage);
@@ -33,13 +33,13 @@ function paginate(int $total, int $page, int $perPage = DEFAULT_PAGE_SIZE): arra
     return [$offset, $perPage, $page, $pages];
 }
 
-/** Random filename generator preserving extension */
+
 function random_filename(string $originalName): string {
     $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
     return bin2hex(random_bytes(16)) . ($ext ? ('.' . $ext) : '');
 }
 
-/** Validate uploaded image file; returns [bool isValid, string error] */
+
 function validate_uploaded_image(array $file): array {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         return [false, 'Upload failed'];
